@@ -1,0 +1,3 @@
+# Deployment
+
+Do not merge or deploy before verification. Existing static HTTPS hosting remains compatible. Serve branch checkout using python -m http.server 4173 --bind 127.0.0.1 for testing. Node is needed only for core tests. Updated service worker caches additional scripts; verify upgrade and offline reload. No server secrets or GPU needed for current slice. Cloud/auth/AI deployment not implemented. Rollback by reverting reviewed commits; export user data before any downgrade.

@@ -1,7 +1,7 @@
 // Local-first workspace; shares the existing Orbit state and timer.
 function initWorkspace(){
   state.workspace ??= {version:1,classrooms:[],roadmaps:[],sessions:[],daily:120,buffer:15,habits:[],habitEvents:[],mode:"standard"};
-  for(const t of state.tasks){t.id??=OrbitCore.id();t.deadline??=t.day;}
+  for(const t of state.tasks){t.id??=OrbitCore.id();if(!Object.hasOwn(t,"deadline"))t.deadline=null;}
 }
 let workspaceTab="Classrooms", selectedClass="", preview=null, proposal=null;
 const ws=()=>state.workspace;
@@ -34,7 +34,7 @@ function reviewImport(){
     try{
       const items=p.isRoadmap?OrbitCore.roadmap(data.items):data.items.split(/\r?\n/).filter(x=>x.trim()).map(line=>{const i=line.indexOf("|");if(i<1||!line.slice(i+1).trim())throw Error("Use unit | topic");return {unit:OrbitCore.clean(line.slice(0,i)),title:OrbitCore.clean(line.slice(i+1))}});
       if(!items.length||items.length>500)throw Error("Confirm 1–500 entries");
-      const entry={id:OrbitCore.id(),title:p.title,source:p.source,importedAt:new Date().toISOString()};
+      const entry={id:OrbitCore.id(),title:p.title,source:p.source,extracted:p.items,importedAt:new Date().toISOString()};
       if(p.isRoadmap){
         entry.milestones=items.map(t=>({...t,id:OrbitCore.id()}));
         ws().roadmaps.push(entry);
@@ -48,7 +48,7 @@ function reviewImport(){
   });
 }
 function roadmapsUI(){
-  return '<section><h2>Long-term roadmaps '+btn("Import roadmap","importDialog(true)","primary")+'</h2><p>Milestones generate linked tasks. Completion is counted once from the task record.</p>'+ws().roadmaps.map(r=>'<article><h3>'+esc(r.title)+'</h3><p>'+state.tasks.filter(t=>t.roadmapId===r.id&&t.done).length+' / '+r.milestones.length+' milestones completed</p>'+r.milestones.map(m=>'<div class="orbit-item">'+esc(m.title)+' · '+(m.minutes==null?"Estimate needed":m.minutes+" min")+' · '+esc(m.deadline||"Flexible")+'</div>').join("")+'</article>').join("")+'</section>';
+  return '<section><h2>Long-term roadmaps '+btn("Import roadmap","importDialog(true)","primary")+'</h2><p>Milestones generate linked tasks. Completion is counted once from the task record.</p>'+ws().roadmaps.map(r=>'<article><h3>'+esc(r.title)+'</h3><p>'+r.milestones.filter(m=>state.tasks.some(t=>t.milestoneId===m.id&&t.done)).length+' / '+r.milestones.length+' milestones completed</p>'+r.milestones.map(m=>'<div class="orbit-item">'+esc(m.title)+' · '+(m.minutes==null?"Estimate needed":m.minutes+" min")+' · '+esc(m.deadline||"Flexible")+'</div>').join("")+'</article>').join("")+'</section>';
 }
 function topicTask(i,j){
   const c=ws().classrooms[i],t=c.topics[j];

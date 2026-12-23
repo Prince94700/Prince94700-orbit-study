@@ -1,0 +1,5 @@
+# Architecture
+
+Extend existing static PWA. app.js owns legacy state and rendering; orbit-core.js is dependency-free deterministic logic; orbit-workspace.js implements local workflow UI. Workspace data is nested in existing orbit localStorage record, version 1; task IDs added in place, no deletion. IDs link classrooms/topics, roadmaps/milestones/tasks, and sessions. A roadmap's milestone completion is derived from linked milestone task rather than a duplicated counter. Focus time is not mastery. Revision intervals are fixed heuristic, not FSRS. Planner generates a seven-day proposal with daily uniform capacity and buffer; it is not a globally optimal scheduler.
+
+No server, authentication, encrypted storage, provider integration, database or cross-device sync. Single-tab local use only. Future architecture: modular monolith with transactional relational DB, ownership policies, versioned migrations, authenticated API, IndexedDB outbox and AI provider adapter. Choose hosting after deployment constraints are known.

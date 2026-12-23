@@ -63,7 +63,7 @@ const OrbitCore = (function createOrbitCore(){
     const good=independent.filter(e=>e.score>=80);
     const days=[...new Set(good.map(e=>e.day))].sort();
     if(!independent.length)return "Insufficient evidence";
-    if(independent.at(-1).score<80)return "Practiced";
+    if(independent.slice().sort((a,b)=>a.day.localeCompare(b.day)).at(-1).score<80)return "Practiced";
     if(days.length>=2&&days.at(-1)>=plus(days[0],7))return "Retained";
     return good.length?"Verified (self-recorded assessment)":"Practiced";
   }

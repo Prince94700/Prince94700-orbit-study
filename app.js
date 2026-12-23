@@ -10,17 +10,7 @@ function date(n = 0) {
   return d.toLocaleDateString("sv-SE");
 }
 const state = JSON.parse(localStorage.orbit || "null") || {
-  tasks: [
-    "Review physics notes",
-    "Solve 10 calculus problems",
-    "Read for 20 minutes",
-    "Plan tomorrow",
-  ].map((title, i) => ({
-    title,
-    type: i < 2 ? "Study" : "Personal",
-    day: date(),
-    priority: i === 0,
-  })),
+  tasks: [],
   cards: [],
   logs: {},
   mode: 0,
@@ -54,7 +44,7 @@ const icons = [
 const icon = (i) =>
   `<svg viewBox="0 0 24 24" fill="${i == 7 ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[i]}"/></svg>`;
 const btn = (label, action, cls = "", title = "") =>
-  `<button type=button class="${cls}" onclick="${action}" title="${title}">${label}</button>`;
+  `<button type=button class="${cls}" onclick="${action}" title="${esc(title)}" aria-label="${esc(title || label.replace(/<[^>]*>/g, "").trim())}">${label}</button>`;
 function go(i) {
   page = i;
   render();
@@ -123,7 +113,7 @@ function tasks() {
         !!b.priority - !!a.priority ||
         a.day.localeCompare(b.day),
     );
-  return `<section><h2>${icon(1)} ${page ? "All tasks" : "Today's tasks"} <small>${list.filter((t) => t.done).length}/${list.length}</small>${page ? "" : btn("View all →", "go(1)", "link")}</h2>${list.map((t) => `<div class="task ${t.done ? "done" : ""}">${btn(t.done ? icon(9) : "", "toggle(" + t.i + ")", "check", "Toggle completion")}${btn(`<span>${esc(t.title)} ${t.priority ? '<span style="color:#ffbd80">★</span>' : ""}${page || t.day < day ? "<br><small>" + esc(t.day) + "</small>" : ""}</span>`, "edit(" + t.i + ")")}<span class="tag ${t.type}">${t.type}</span>${btn("•••", "edit(" + t.i + ")", "", "Edit task")}</div>`).join("") || "<p>No tasks here yet.</p>"}</section>`;
+  return `<section><h2>${icon(1)} ${page ? "All tasks" : "Today's tasks"} <small>${list.filter((t) => t.done).length}/${list.length}</small>${page ? "" : btn("View all →", "go(1)", "link")}</h2>${list.map((t) => `<div class="task ${t.done ? "done" : ""}">${btn(t.done ? icon(9) : "", "toggle(" + t.i + ")", "check", "Toggle completion")}${btn(`<span>${esc(t.title)} ${t.priority ? '<span style="color:#ffbd80">★</span>' : ""}${page || t.day < day ? "<br><small>" + esc(t.day) + "</small>" : ""}</span>`, "edit(" + t.i + ")")}<span class="tag ${esc(t.type)}">${esc(t.type)}</span>${btn("•••", "edit(" + t.i + ")", "", "Edit task")}</div>`).join("") || "<p>No tasks here yet.</p>"}</section>`;
 }
 function toggle(i) {
   let t = state.tasks[i];
