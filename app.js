@@ -29,13 +29,14 @@ const state = JSON.parse(localStorage.orbit || "null") || {
   goal: 100,
 };
 const save = () => (localStorage.orbit = JSON.stringify(state));
+initWorkspace();
 let page = 0,
   day = date(),
   journalDay = day;
 function log() {
   return (state.logs[day] ??= { mins: 0, switches: 0 });
 }
-const pages = ["Today", "Tasks", "Focus", "Study", "Journal", "Progress"];
+const pages = ["Today", "Tasks", "Focus", "Study", "Journal", "Progress", "Workspace"];
 const icons = [
   "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
   "M21 11v9H3V3h12 M8 10l4 4L22 3",
@@ -66,14 +67,14 @@ function reset(i = state.mode) {
     !confirm("Reset this session?")
   )
     return;
-  Object.assign(state, { mode: i, left: durations[i] * 60, end: 0 });
+  Object.assign(state, { mode: i, left: durations[i] * 60, end: 0, focusSessionId:null });
   render();
 }
 function start() {
   if (state.end) {
     state.left = remaining();
     state.end = 0;
-  } else state.end = Date.now() + state.left * 1000;
+  } else { state.end = Date.now() + state.left * 1000; if(!state.mode) state.focusSessionId ??= OrbitCore.id(); }
   render();
 }
 const remaining = () =>
@@ -87,7 +88,7 @@ function tick() {
   }
   let t = remaining();
   if (!t) {
-    if (!state.mode) log().mins += durations[0];
+    if (!state.mode) { log().mins += durations[0]; recordFocusCompletion(); }
     state.end = 0;
     state.left = durations[state.mode] * 60;
     render();
@@ -152,7 +153,7 @@ function edit(i) {
       field("Date", "day", t.day || day, "date") +
       `<label>Category<select name=type>${["Study", "Personal", "Work"].map((x) => `<option ${x === t.type ? "selected" : ""}>${x}</option>`).join("")}</select></label><label><input style="width:auto" type=checkbox name=priority ${t.priority ? "checked" : ""}> Top priority</label>`,
     (data) =>
-      (state.tasks[i ?? state.tasks.length] = { ...data, done: t.done }),
+      (state.tasks[i ?? state.tasks.length] = { ...t, ...data, id:t.id||OrbitCore.id(), done: t.done }),
     t.title ? btn("Delete", "removeItem(state.tasks," + i + ")", "link") : "",
   );
 }
@@ -201,23 +202,23 @@ function note(i, v) {
 }
 function render() {
   $("nav").innerHTML = pages
-    .map((x, i) => btn(icon(i) + x, "go(" + i + ")", page === i ? "on" : ""))
+    .map((x, i) => btn(icon(i===6?3:i) + x, "go(" + i + ")", page === i ? "on" : ""))
     .join("");
   $("main").innerHTML =
     `<header><div><h1>${pages[page]}</h1><p>${new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}</p></div>${page < 2 ? btn(icon(8) + "Add task", "edit()", "primary") : page === 3 ? btn("+ New card", "card()", "primary") : ""}</header><p role=status id=notice></p>` +
     [
       () =>
-        timer() +
-        `<div class=grid>${tasks()}<div>${progress()}<section class=tip><h2>${icon(11)}Study tip</h2><p>Close your notes and write down three things you remember. Check what you missed.</p>${btn("Practice active recall →", "go(3)", "link")}</section></div></div>`,
+        timer() + dashboardWorkspace() + (ws().mode==="minimal"?tasks():`<div class=grid>${tasks()}<div>${progress()}<section class=tip><h2>${icon(11)}Study tip</h2><p>Close your notes and write down three things you remember. Check what you missed.</p>${btn("Practice active recall →", "go(3)", "link")}</section></div></div>`),
       tasks,
       () =>
-        timer() +
+        timer() + focusContext() +
         `<section><h2>Attention check</h2><p>Times Orbit went into the background during focus today: <b id=switches>${log().switches}</b>. This includes screen locks. Silence alerts before you start.</p></section>`,
       study,
       journal,
       () =>
         progress() +
         `<section class=tip><h2>Last seven days</h2>${Array.from({ length: 7 }, (_, i) => `<div class=task>${date(-i)} <b style="margin-left:auto">${state.logs[date(-i)]?.mins || 0} min</b></div>`).join("")}</section>`,
+      workspace,
     ][page]();
   if ($("canvas")) sky($("canvas"));
   save();

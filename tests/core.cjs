@@ -1,0 +1,17 @@
+const assert=require('node:assert/strict');const C=require('../orbit-core.js');const day='2026-12-23';
+assert.equal(C.syllabus('Unit 1\nSets\nSets\nUnit 2\nGraphs').length,2);
+assert.equal(C.syllabus('Unit 1\nSets')[0].line,2);
+assert.equal(C.roadmap('Learn')[0].minutes,null);
+assert.throws(()=>C.roadmap('Learn | 0'));
+assert.throws(()=>C.roadmap('Learn | 30 | 2026-02-30'));
+const p=C.plan([{id:'a',title:'A',minutes:100,deadline:day},{id:'b',title:'B',minutes:20,dependsOn:['a']}],{start:day,days:2,daily:60,buffer:10});
+assert.equal(p.capacity,100);assert.equal(p.blocks.reduce((n,b)=>n+b.minutes,0),50);assert.equal(p.unscheduled.length,2);
+assert.equal(C.plan([{id:'a',title:'A',minutes:10,dependsOn:['a']}],{start:day}).unscheduled.length,1);
+assert.equal(C.plan([{id:'a',title:'A'}],{start:day}).unknown,1);
+let s=C.pause({id:'a',activeMs:0,runningSince:1000},3000);s=C.complete(C.resume(s,5000),8000);assert.equal(s.activeMs,5000);
+assert.equal(C.recordSession([s],s).length,1);
+assert.equal(C.mastery([],day),'Insufficient evidence');
+assert.equal(C.mastery([{score:99,independent:false,day}],day),'Insufficient evidence');
+assert.equal(C.mastery([{score:85,independent:true,day:'2026-12-15'},{score:90,independent:true,day}],day),'Retained');
+assert.equal(C.reviewDate(30,day,3).due,'2026-12-24');
+console.log('Orbit core: 16 assertions passed');

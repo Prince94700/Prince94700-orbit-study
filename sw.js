@@ -1,4 +1,4 @@
-const name = "orbit-study-v1";
+const name = "orbit-study-v2";
 self.oninstall = (e) =>
   e.waitUntil(
     caches
@@ -9,6 +9,8 @@ self.oninstall = (e) =>
           "index.html",
           "style.css",
           "app.js",
+          "orbit-core.js",
+          "orbit-workspace.js",
           "sky.js",
           "icon.svg",
           "manifest.webmanifest",

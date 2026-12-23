@@ -368,3 +368,5 @@ section p {
     mask-image: linear-gradient(transparent, #000 35%);
   }
 }
+
+.workspace-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.orbit-item{padding:12px 0;border-top:1px solid #353651;overflow-wrap:anywhere}.orbit-context{margin-bottom:16px}.orbit-context select{margin-bottom:4px}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #bba6ff;outline-offset:2px}article{margin-top:16px}section h2{flex-wrap:wrap}nav{overflow:auto}nav button{min-height:44px}@media(max-width:850px){nav button{min-width:62px;flex:1}nav{overflow-x:auto}main{padding-bottom:110px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
