@@ -1,0 +1,3 @@
+# Security report
+
+No formal security audit performed. No backend or account isolation exists. Browser localStorage is plaintext to same-origin scripts and device users. Export contains private journal data; users should protect it. Existing inline event handlers prevent strict CSP without refactoring. Escaping is used for user-entered text; review all DOM sinks and validate stored schema. Multi-tab concurrent edits may lose updates. Storage quota/corruption recovery remains missing. No remote AI, external upload service, or new credential introduced. No dependency packages added. Not production-ready for shared or sensitive use.
