@@ -1,4 +1,4 @@
-const name = "orbit-study-v1";
+const name = "orbit-study-v1-tasks";
 self.oninstall = (e) =>
   e.waitUntil(
     caches
