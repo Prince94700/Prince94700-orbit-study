@@ -112,6 +112,11 @@ document.onvisibilitychange = () => {
 function timer() {
   return `<div class=hero><canvas></canvas><div class=tabs>${["Focus", "Short break", "Long break"].map((x, i) => btn(x, "reset(" + i + ")", state.mode === i ? "on" : "")).join("")}</div><div id=clock></div><div class=flex>${btn(icon(state.end ? 10 : 7) + (state.end ? "Pause" : state.left !== durations[state.mode] * 60 ? "Resume" : state.mode ? "Start break" : "Start focus"), "start()", "primary") + btn(icon(6), "reset()", "round", "Reset timer")}</div></div>`;
 }
+function completionButton(task) {
+  return `<button type="button" id="completion-${task.i}" class="check"
+    role="checkbox" aria-checked="${!!task.done}" aria-label="${esc(task.title)}"
+    onclick="toggle(${task.i})">${task.done ? icon(9) : ""}</button>`;
+}
 function tasks() {
   let list = state.tasks
     .map((t, i) => ({ ...t, i }))
@@ -122,13 +127,14 @@ function tasks() {
         !!b.priority - !!a.priority ||
         a.day.localeCompare(b.day),
     );
-  return `<section><h2>${icon(1)} ${page ? "All tasks" : "Today's tasks"} <small>${list.filter((t) => t.done).length}/${list.length}</small>${page ? "" : btn("View all →", "go(1)", "link")}</h2>${list.map((t) => `<div class="task ${t.done ? "done" : ""}">${btn(t.done ? icon(9) : "", "toggle(" + t.i + ")", "check", "Toggle completion")}${btn(`<span>${esc(t.title)} ${t.priority ? '<span style="color:#ffbd80">★</span>' : ""}${page || t.day < day ? "<br><small>" + esc(t.day) + "</small>" : ""}</span>`, "edit(" + t.i + ")")}<span class="tag ${t.type}">${t.type}</span>${btn("•••", "edit(" + t.i + ")", "", "Edit task")}</div>`).join("") || "<p>No tasks here yet.</p>"}</section>`;
+  return `<section><h2>${icon(1)} ${page ? "All tasks" : "Today's tasks"} <small>${list.filter((t) => t.done).length}/${list.length}</small>${page ? "" : btn("View all →", "go(1)", "link")}</h2>${list.map((t) => `<div class="task ${t.done ? "done" : ""}">${completionButton(t)}${btn(`<span>${esc(t.title)} ${t.priority ? '<span style="color:#ffbd80">★</span>' : ""}${page || t.day < day ? "<br><small>" + esc(t.day) + "</small>" : ""}</span>`, "edit(" + t.i + ")")}<span class="tag ${t.type}">${t.type}</span>${btn("•••", "edit(" + t.i + ")", "", "Edit task")}</div>`).join("") || "<p>No tasks here yet.</p>"}</section>`;
 }
 function toggle(i) {
   let t = state.tasks[i];
   t.done = !t.done;
   if (t.done && t.day < day) t.day = day;
   render();
+  $(`#completion-${i}`).focus();
 }
 const dialog = $("dialog");
 function modal(title, body, submit, extra = "") {
